@@ -6,7 +6,7 @@ import argparse
 
 from src.config import DATA_DIR, HK_US_PAIRS
 from src.holdings import get_equity_holdings
-from src.market_data import fetch_ohlcv, fetch_quarterly_eps, latest_prices
+from src.market_data import fetch_eps_history, fetch_ohlcv, fetch_quarterly_eps, latest_prices
 from src.pe import build_ttm_pe_series
 from src.transactions import load_equity_transactions
 
@@ -23,6 +23,7 @@ def refresh(start: str = "2021-01-01") -> None:
     for t in tickers:
         print(f"  {t}")
         fetch_ohlcv(t, start=start)
+        fetch_eps_history(t, force=True)
         fetch_quarterly_eps(t)
         build_ttm_pe_series(t, start=start)
 

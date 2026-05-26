@@ -92,9 +92,10 @@ def make_stock_chart(
         go.Scatter(
             x=pe_df.index,
             y=pe_df["pe"],
-            name="PE",
+            name="PE (TTM)",
             line=dict(color="#7e57c2", width=1.5),
-            hovertemplate="PE %{y:.1f}<br>%{x|%Y-%m-%d}<extra></extra>",
+            customdata=pe_df["ttm_eps"],
+            hovertemplate="PE %{y:.1f}<br>TTM EPS %{customdata:.2f}<br>%{x|%Y-%m-%d}<extra></extra>",
         ),
         row=2,
         col=1,
