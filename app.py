@@ -79,20 +79,7 @@ def main() -> None:
                 "交易次數",
                 "最後交易",
             ]
-            st.dataframe(
-                display.style.format(
-                    {
-                        "均價": "{:.2f}",
-                        "現價": "{:.2f}",
-                        "市值": "{:,.0f}",
-                        "損益": "{:,.0f}",
-                        "損益%": "{:.1f}%",
-                    },
-                    na_rep="—",
-                ),
-                use_container_width=True,
-                hide_index=True,
-            )
+            st.dataframe(display, use_container_width=True, hide_index=True)
             total_mv = enriched["market_value"].sum()
             total_pnl = enriched["pnl"].sum()
             c1, c2, c3 = st.columns(3)

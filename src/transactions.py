@@ -5,19 +5,34 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.config import HK_CSV, US_CSV
+from src.config import CSV_HEADER_MAP, HK_CSV, REQUIRED_CSV_COLUMNS, US_CSV
 from src.symbols import is_warrant, normalize_symbol
-
-CSV_COLUMNS = ["date", "broker", "symbol_raw", "name", "price", "qty", "fee"]
 
 
 def _read_csv(path: Path) -> pd.DataFrame:
-    for enc in ("utf-8-sig", "cp950", "big5"):
+    last_err: Exception | None = None
+    for enc in ("utf-8-sig", "cp950", "big5", "latin-1"):
         try:
-            return pd.read_csv(path, encoding=enc, header=0, names=CSV_COLUMNS)
-        except UnicodeDecodeError:
+            df = pd.read_csv(path, encoding=enc, header=0)
+            df.columns = [str(c).strip() for c in df.columns]
+            rename = {
+                header: internal
+                for header, internal in CSV_HEADER_MAP.items()
+                if header in df.columns
+            }
+            df = df.rename(columns=rename)
+            missing = [c for c in REQUIRED_CSV_COLUMNS if c not in df.columns]
+            if missing:
+                raise ValueError(f"Missing columns: {missing}")
+            return df
+        except UnicodeDecodeError as exc:
+            last_err = exc
             continue
-    return pd.read_csv(path, encoding="latin-1", header=0, names=CSV_COLUMNS)
+        except ValueError:
+            raise
+    if last_err:
+        raise last_err
+    raise ValueError(f"Unable to read CSV: {path}")
 
 
 def _load_csv(path: Path, market: str) -> pd.DataFrame:
@@ -25,7 +40,9 @@ def _load_csv(path: Path, market: str) -> pd.DataFrame:
         return pd.DataFrame()
     df = _read_csv(path)
     df["date"] = pd.to_datetime(df["date"], format="mixed")
+    df["broker"] = df["broker"].astype(str)
     df["symbol_raw"] = df["symbol_raw"].astype(str)
+    df["name"] = df["name"].astype(str)
     df["price"] = pd.to_numeric(df["price"], errors="coerce")
     df["qty"] = pd.to_numeric(df["qty"], errors="coerce")
     df["fee"] = pd.to_numeric(df["fee"], errors="coerce").fillna(0)
@@ -37,22 +54,26 @@ def _load_csv(path: Path, market: str) -> pd.DataFrame:
     ]
     df["side"] = df["qty"].apply(lambda q: "buy" if q > 0 else "sell")
     df["amount"] = df["price"] * df["qty"].abs()
-    return df[
-        [
-            "date",
-            "broker",
-            "symbol",
-            "symbol_raw",
-            "name",
-            "price",
-            "qty",
-            "fee",
-            "side",
-            "amount",
-            "market",
-            "is_warrant",
-        ]
-    ].sort_values("date")
+
+    cols = [
+        "date",
+        "broker",
+        "symbol",
+        "symbol_raw",
+        "name",
+        "price",
+        "qty",
+        "fee",
+        "side",
+        "amount",
+        "market",
+        "is_warrant",
+    ]
+    for extra in ("current_price", "change_pct", "balance", "position_qty", "note", "mindset"):
+        if extra in df.columns:
+            cols.append(extra)
+
+    return df[cols].sort_values("date")
 
 
 def load_all_transactions() -> pd.DataFrame:

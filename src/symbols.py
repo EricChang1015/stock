@@ -15,8 +15,9 @@ def normalize_symbol(raw: str) -> str:
     return raw
 
 
-def is_warrant(symbol: str, name: str, price: float) -> bool:
-    if any(kw in name for kw in WARRANT_KEYWORDS):
+def is_warrant(symbol: str, name: str | object, price: float) -> bool:
+    name_str = str(name or "")
+    if any(kw in name_str for kw in WARRANT_KEYWORDS):
         return True
     sym = normalize_symbol(symbol)
     code = sym.replace(".HK", "")

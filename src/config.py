@@ -15,10 +15,28 @@ HK_US_PAIRS: dict[str, str] = {
 }
 
 WARRANT_KEYWORDS = (
-    "\u725b\u8b49",  # 牛證
-    "\u718a\u8b49",  # 熊證
-    "\u7a9d\u8f2a",  # 窩輪
-    "\u8a8d\u80a1",  # 認股
-    "\u8a8d\u6cbd",  # 認沽
-    "\u8a8d\u8cfc",  # 認購
+    "\u725b\u8b49",
+    "\u718a\u8b49",
+    "\u7a9d\u8f2a",
+    "\u8a8d\u80a1",
+    "\u8a8d\u6cbd",
+    "\u8a8d\u8cfc",
 )
+
+CSV_HEADER_MAP: dict[str, str] = {
+    "\u65e5\u671f": "date",
+    "\u8b49\u5238\u5546": "broker",
+    "\u4ee3\u865f": "symbol_raw",
+    "\u80a1\u7968": "name",
+    "\u6210\u4ea4\u50f9\u683c": "price",
+    "\u5f35\u6578": "qty",
+    "\u624b\u7e8c\u8cbb": "fee",
+    "\u7576\u524d\u80a1\u50f9": "current_price",
+    "\u6f32\u8dcc": "change_pct",
+    "Balance": "balance",
+    "\u6301\u5009\u6c34\u4f4d": "position_qty",
+    "Note": "note",
+    "\u5fc3\u614b": "mindset",
+}
+
+REQUIRED_CSV_COLUMNS = ("date", "broker", "symbol_raw", "name", "price", "qty", "fee")

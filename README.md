@@ -4,11 +4,65 @@
 
 ## 快速開始
 
+**一鍵啟動（Git Bash / MinGW64）：**
+
 ```bash
-pip install -r requirements.txt
-python refresh.py          # 下載並快取股價 / 財報
-streamlit run app.py       # 開啟儀表板
+cd /e/test/stock
+bash run.sh              # 安裝依賴 + 更新資料 + 開啟儀表板
+bash run.sh --skip-refresh   # 跳過資料更新，直接開儀表板
 ```
+
+瀏覽器開啟：**http://localhost:8501**
+
+---
+
+**請使用專案內虛擬環境 `.venv`，不要直接 `pip install` 到系統 Python。**
+
+在 Windows 上若對 `C:\Python312\Scripts\` 寫入失敗（`WinError 2` / `.deleteme`），通常是權限不足或該 Python 正被其他程式占用。
+
+### Git Bash / MinGW64
+
+```bash
+cd /e/test/stock
+
+# 第一次：建立虛擬環境並安裝依賴
+python -m venv .venv
+source .venv/Scripts/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+# 之後每次使用
+source .venv/Scripts/activate
+python refresh.py          # 下載並快取股價 / 財報
+streamlit run app.py       # 開啟儀表板 → http://localhost:8501
+```
+
+不啟用 activate 也可以（路徑寫法給 Git Bash）：
+
+```bash
+.venv/Scripts/python -m pip install -r requirements.txt
+.venv/Scripts/python refresh.py
+.venv/Scripts/streamlit run app.py
+```
+
+### PowerShell
+
+```powershell
+cd e:\test\stock
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python refresh.py
+streamlit run app.py
+```
+
+### 常見錯誤
+
+| 錯誤 | 原因 | 解法 |
+|------|------|------|
+| `WinError 2` / `.deleteme` | 裝到系統 Python 失敗 | 改用上方 `.venv` 流程 |
+| `No module named 'pandas'` | 依賴沒裝成功 | 確認 `source .venv/Scripts/activate` 後再 `pip install` |
+| `streamlit: command not found` | 未在 venv 內，或未安裝 | 用 `streamlit run app.py`（activate 後）或 `.venv/Scripts/streamlit run app.py` |
 
 ## 新增交易
 
