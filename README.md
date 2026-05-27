@@ -14,6 +14,14 @@ bash run.sh --skip-refresh   # 跳過資料更新，直接開儀表板
 
 瀏覽器開啟：**http://localhost:8501**
 
+停止儀表板：
+
+```bash
+# 正常：在 run.sh 視窗按 Ctrl+C（會一併結束 Streamlit 子程序）
+# 若 Git Bash 只關掉 shell、程序仍在背景跑：
+bash stop.sh
+```
+
 ---
 
 **請使用專案內虛擬環境 `.venv`，不要直接 `pip install` 到系統 Python。**

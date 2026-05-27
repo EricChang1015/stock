@@ -79,7 +79,7 @@ def main() -> None:
                 "交易次數",
                 "最後交易",
             ]
-            st.dataframe(display, use_container_width=True, hide_index=True)
+            st.dataframe(display, width="stretch", hide_index=True)
             total_mv = enriched["market_value"].sum()
             total_pnl = enriched["pnl"].sum()
             c1, c2, c3 = st.columns(3)
@@ -87,7 +87,7 @@ def main() -> None:
             c2.metric("總浮動損益", f"{total_pnl:,.0f}")
             c3.metric("持倉標的數", len(enriched))
             if total_mv > 0:
-                st.plotly_chart(make_allocation_pie(enriched), use_container_width=True)
+                st.plotly_chart(make_allocation_pie(enriched), width="stretch")
 
     # ── 個股深度分析 ──
     elif page == "個股深度分析":
@@ -111,14 +111,14 @@ def main() -> None:
         trades = eq_tx[eq_tx["symbol"] == ticker]
 
         fig = make_stock_chart(ticker, name, trades, start=str(start))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         st.subheader("交易紀錄")
         show_trades = trades[
             ["date", "broker", "side", "price", "qty", "fee", "amount"]
         ].sort_values("date", ascending=False)
         show_trades.columns = ["日期", "券商", "方向", "價格", "股數", "手續費", "金額"]
-        st.dataframe(show_trades, use_container_width=True, hide_index=True)
+        st.dataframe(show_trades, width="stretch", hide_index=True)
 
         # Peer comparison
         peers = [s for s in symbols["symbol"].tolist() if s != ticker][:4]
@@ -129,7 +129,7 @@ def main() -> None:
             st.subheader("同業 PE 比較")
             st.plotly_chart(
                 make_pe_comparison([ticker] + peers, [name] + peer_labels, start=str(start)),
-                use_container_width=True,
+                width="stretch",
             )
 
     # ── 投資篩選 ──
@@ -172,7 +172,7 @@ def main() -> None:
 
         st.dataframe(
             result.sort_values("total_score", ascending=False),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -190,7 +190,7 @@ def main() -> None:
     elif page == "跨市場比較":
         st.subheader("港股 vs 美股 ADR 估值")
         pairs = cross_market_pairs()
-        st.dataframe(pairs, use_container_width=True, hide_index=True)
+        st.dataframe(pairs, width="stretch", hide_index=True)
 
         if not pairs.empty:
             import plotly.graph_objects as go
@@ -202,7 +202,7 @@ def main() -> None:
                         go.Bar(name=row["hk_symbol"], x=["HK PE", "US PE"], y=[row["hk_pe"], row["us_pe"]])
                     )
             fig.update_layout(barmode="group", height=400, template="plotly_white")
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
     st.sidebar.markdown("---")
     st.sidebar.markdown(f"**CSV 路徑**  \n`{HK_CSV}`")

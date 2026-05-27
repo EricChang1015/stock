@@ -59,4 +59,19 @@ else
 fi
 
 echo "==> Dashboard: http://localhost:8501"
-exec "$VENV_STREAMLIT" run app.py --server.headless true
+echo "    Stop with Ctrl+C (or run ./stop.sh from another terminal)"
+
+# shellcheck source=stop_lib.sh
+source "$ROOT/stop_lib.sh"
+
+finish() {
+  local code="${1:-0}"
+  stop_dashboard 1
+  exit "$code"
+}
+
+trap 'finish 130' INT TERM
+
+"$VENV_STREAMLIT" run app.py --server.headless true &
+wait "$!" || true
+finish 0

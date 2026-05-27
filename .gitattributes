@@ -1,2 +1,4 @@
 * text=auto
 run.sh text eol=lf
+stop_lib.sh text eol=lf
+stop.sh text eol=lf
